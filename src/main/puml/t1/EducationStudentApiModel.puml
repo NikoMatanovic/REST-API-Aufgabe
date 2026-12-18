@@ -1,0 +1,67 @@
+@startuml
+hide empty members
+skinparam packageStyle rectangle
+
+package "common.refs" {
+    class StudentRef <<RichType>> {
+        value : String {NN, L[14]}
+    }
+}
+
+package "common.valueobjects" {
+    class PostalAddress <<ValueObject>> {
+        street : StreetName {RT[String], NN, L[120]}
+        houseNumber : HouseNumber {RT[String], L[16]}
+        postalCode : PostalCode {RT[String], NN, L[10]}
+        city : CityName {RT[String], NN, L[120]}
+        countryCode : CountryCode {RT[String], NN, L[2]}
+    }
+}
+
+package "students.domain" {
+    class Student <<AggregateRoot>> {
+        id : StudentId {RT[TSID], NN, Indexed, Unique}
+        ref : StudentRef {NN, Indexed, Unique}
+        firstName : StudentFirstName {RT[String], NN, L[60]}
+        lastName : StudentLastName {RT[String], NN, L[60]}
+        email : StudentEmail {RT[String], NN, L[160], Unique}
+        company : CompanyName {RT[String], L[120]}
+        phone : StudentPhone {RT[String], L[20]}
+        homeAddress : PostalAddress {NN}
+        correspondenceAddress : PostalAddress
+        registeredOn : LocalDate {NN}
+        status : StudentStatusEnum {NN}
+        active : Boolean {D[true]}
+        notes : List<StudentNote> {NN, Ordered}
+    }
+
+    class StudentNote <<Entity>> {
+        id : StudentNoteId {RT[TSID], NN}
+        kind : StudentNoteKindEnum {NN}
+        text : NoteText {RT[String], NN, L[1000]}
+        recordedAt : LocalDateTime {NN}
+    }
+
+    enum StudentStatusEnum {
+        ACTIVE (A)
+        INACTIVE (I)
+        BLOCKED (B)
+        ARCHIVED (X)
+    }
+
+    enum StudentNoteKindEnum {
+        REMARK (RE)
+        COMPLAINT (CO)
+        PRAISE (PR)
+        RESTRICTION (RI)
+    }
+
+    Student "1" *-- "0..*" StudentNote : ordered notes
+    Student --> StudentStatusEnum
+    StudentNote --> StudentNoteKindEnum
+}
+Student --> StudentRef
+Student --> "1" PostalAddress : home
+Student --> "0..1" PostalAddress : correspondence
+
+@enduml

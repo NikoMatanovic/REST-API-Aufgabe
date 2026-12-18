@@ -1,0 +1,49 @@
+@host = http://localhost:8080
+
+### List students
+GET {{host}}/students
+
+### Create student
+POST {{host}}/students
+Content-Type: application/json
+
+{
+  "ref": "STU-001",
+  "firstName": "Anna",
+  "lastName": "Muster",
+  "email": "anna@example.com",
+  "company": "Example GmbH",
+  "phone": "+43 1234567",
+  "homeAddress": {
+    "street": "Hauptstraße",
+    "houseNumber": "12A",
+    "postalCode": "1010",
+    "city": "Vienna",
+    "countryCode": "AT"
+  },
+  "registeredOn": "2026-09-01"
+}
+
+### Retrieve created student
+GET {{host}}/students/STU-001
+
+### Missing student - expect 404
+GET {{host}}/students/UNKNOWN
+
+### Invalid command - expect 400, service should not be called
+POST {{host}}/students
+Content-Type: application/json
+
+{
+  "ref": "STU-002",
+  "firstName": "",
+  "lastName": "Muster",
+  "email": "not-an-email",
+  "homeAddress": {
+    "street": "Hauptstraße",
+    "postalCode": "1010",
+    "city": "",
+    "countryCode": "AT"
+  },
+  "registeredOn": "2026-09-01"
+}
